@@ -122,6 +122,18 @@ dessin de dos sur l'arrière. Quelques secondes sur processeur.
 
     python silhouettes.py Zimut.png --dos Zimut_dos.png --sorties sorties_3d
 
+Avec des vues de côté, le profil sculpte vraiment l'épaisseur (nez, ventre, pieds)
+et chaque vue peint la partie du modèle qu'elle voit :
+
+    python silhouettes.py Zimut.png --dos dos.png --cote-g cote_g.png --cote-d cote_d.png
+    python silhouettes.py --planche planche.png
+
+`--cote-g` : personnage regardant vers la droite de l'image ; `--cote-d` : vers la
+gauche. Une planche 2 × 2 sur fond blanc se découpe seule, dans cet ordre : face,
+dos / côté regard à droite, côté regard à gauche. Les objets détachés (sphères,
+effets) et l'ombre au sol sont retirés ; le bras tendu des vues de côté est ignoré
+pour l'épaisseur.
+
 Sans `--dos`, la face est reprise à l'arrière. `--epaisseur` (0.8) et `--plafond`
 (0.18 m) règlent le volume. Les dessins doivent avoir la même pose et les mêmes
 proportions. Les sorties sont les mêmes : GLB, FBX, zip OBJ pour Mixamo.

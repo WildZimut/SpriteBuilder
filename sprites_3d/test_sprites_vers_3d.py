@@ -232,6 +232,33 @@ class TestSilhouettes(unittest.TestCase):
         self.assertGreater((tex[..., 0] > tex[..., 2] + 80).mean(), 0.1)   # dos rouge
 
 
+class TestQuatreVues(unittest.TestCase):
+    def test_planche_quatre_vues(self):
+        import silhouettes as sil
+        import trimesh
+        # personnage simple : face/dos = ellipse large, côtés = ellipse étroite décalée
+        def vue(larg, coul, dec=0):
+            img = np.full((200, 200, 3), 255, np.uint8)
+            yy, xx = np.mgrid[0:200, 0:200]
+            e = ((xx - 100 - dec) / larg) ** 2 + ((yy - 100) / 90.0) ** 2 <= 1
+            img[e] = coul
+            return img
+        planche = np.vstack([np.hstack([vue(60, (30, 30, 220)), vue(60, (220, 30, 30))]),
+                             np.hstack([vue(30, (30, 200, 30)), vue(30, (200, 200, 30))])])
+        with tempfile.TemporaryDirectory() as d:
+            chemin = Path(d) / "planche.png"
+            Image.fromarray(planche).save(chemin)
+            v = sil.decouper_planche(chemin)
+            res = sil.construire_vues(v["face"], v["dos"], v["cote_g"], v["cote_d"], "x", Path(d),
+                                      pp.Options(faces=2000, texture=256, fbx=False), grille=120)
+            m = trimesh.load(Path(d) / "x.glb", force="mesh")
+        self.assertGreater(m.volume, 0)
+        ex = m.bounds[1] - m.bounds[0]
+        self.assertAlmostEqual(ex[1], 1.8, places=2)
+        self.assertLess(ex[2], ex[0] * 0.7)     # le profil étroit limite l'épaisseur
+        self.assertIn("x_mixamo_obj.zip", res.fichiers)
+
+
 class TestFbx(unittest.TestCase):
     def test_fbx_si_blender_disponible(self):
         interp = pp.interpreteur_blender()
