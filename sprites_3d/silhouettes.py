@@ -46,7 +46,8 @@ def detourer_fond_blanc(rgb: np.ndarray, seuil: int = 45) -> np.ndarray:
     ecart = (255 - img).max(axis=2)
     sat = img.max(axis=2) - img.min(axis=2)
     m = ~((ecart < seuil) | ((sat < 25) & (ecart < 100)))
-    m = ndi.binary_opening(m, iterations=1)
+    # ouverture : retire les traits fins détachés (lames, reflets, contours isolés)
+    m = ndi.binary_opening(m, structure=np.ones((3, 3), bool), iterations=2)
     etiquettes, n = ndi.label(m)
     if n:
         tailles = ndi.sum(m, etiquettes, range(1, n + 1))

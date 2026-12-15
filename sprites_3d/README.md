@@ -138,6 +138,18 @@ Sans `--dos`, la face est reprise à l'arrière. `--epaisseur` (0.8) et `--plafo
 (0.18 m) règlent le volume. Les dessins doivent avoir la même pose et les mêmes
 proportions. Les sorties sont les mêmes : GLB, FBX, zip OBJ pour Mixamo.
 
+## Squelette (rig) automatique, sans Mixamo
+
+`rigger.py` ajoute un squelette humanoïde de 22 os aux noms Mixamo
+(`mixamorig:Hips`, `mixamorig:LeftArm`…) à un modèle en T-pose, et calcule les
+poids de peau avec Blender :
+
+    PYTHON_BLENDER=... python rigger.py sorties_3d/Armure/Armure.glb --pose-test pose.glb
+
+Sorties : `Armure_rig.glb` (pour Godot) et `Armure_rig.fbx`. `--pose-test` écrit en
+plus le modèle dans une pose de contrôle (bras baissés, genou plié). Les doigts ne
+sont pas riggés (main en un seul os). Nécessite le module `bpy`.
+
 ## Détails techniques
 
 - `sprites_vers_3d.py` répare, recadre et centre chaque sprite dans un carré sur

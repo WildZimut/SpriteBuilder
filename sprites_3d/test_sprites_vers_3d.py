@@ -259,6 +259,29 @@ class TestQuatreVues(unittest.TestCase):
         self.assertIn("x_mixamo_obj.zip", res.fichiers)
 
 
+class TestRig(unittest.TestCase):
+    def test_articulations_humanoide(self):
+        import rigger
+        import trimesh
+        # bonhomme en T : jambes, tronc, bras, tête
+        parties = [trimesh.creation.box((0.15, 0.8, 0.15)).apply_translation(t)
+                   for t in ((-0.12, 0.4, 0), (0.12, 0.4, 0))]
+        parties.append(trimesh.creation.box((0.4, 0.6, 0.2)).apply_translation((0, 1.1, 0)))
+        parties.append(trimesh.creation.box((1.6, 0.12, 0.12)).apply_translation((0, 1.3, 0)))
+        parties.append(trimesh.creation.icosphere(radius=0.2).apply_translation((0, 1.6, 0)))
+        v = trimesh.util.concatenate(parties).sample(20000)
+        j = rigger.estimer_articulations(v)
+        self.assertGreater(j["LeftHand"][0], 0.5)
+        self.assertLess(j["RightHand"][0], -0.5)
+        self.assertAlmostEqual(j["LeftArm"][1], 1.3, delta=0.08)
+        self.assertGreater(j["Head"][1], j["Neck"][1])
+        self.assertGreater(j["Neck"][1], j["Spine2"][1])
+        self.assertLess(j["LeftFoot"][1], j["LeftLeg"][1])
+        self.assertLess(j["LeftLeg"][1], j["LeftUpLeg"][1])
+        noms = {n for n, _, _ in rigger.HIERARCHIE}
+        self.assertTrue({"Hips", "LeftArm", "RightUpLeg", "Head"} <= noms)
+
+
 class TestFbx(unittest.TestCase):
     def test_fbx_si_blender_disponible(self):
         interp = pp.interpreteur_blender()
